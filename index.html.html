@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistem Pengurusan Tapak Perkuburan Islam — Kota Setar</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --bg2: #171a22;
+    --bg3: #1e2230;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #e8e6e0;
+    --text2: #8a8680;
+    --text3: #555250;
+    --gold: #c9a84c;
+    --gold2: #e8c875;
+    --gold-dim: rgba(201,168,76,0.12);
+    --teal: #3db89a;
+    --teal-dim: rgba(61,184,154,0.12);
+    --amber: #e8933a;
+    --amber-dim: rgba(232,147,58,0.12);
+    --red: #d95f52;
+    --red-dim: rgba(217,95,82,0.12);
+    --blue: #5b9fd4;
+    --blue-dim: rgba(91,159,212,0.12);
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .site-header .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: var(--gold-dim);
+    border: 1px solid var(--gold);
+    border-radius: var(--radius);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    color: var(--gold);
+  }
+  .logo-text { display: flex; flex-direction: column; }
+  .logo-text span:first-child {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--gold2);
+    letter-spacing: 0.02em;
+  }
+  .logo-text span:last-child {
+    font-size: 11px;
+    color: var(--text2);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text3);
+  }
+  .header-meta .dot {
+    width: 6px; height: 6px;
+    background: var(--teal);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* ── LAYOUT ── */
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  /* ── PAGE TITLE ── */
+  .page-title {
+    margin-bottom: 2rem;
+  }
+  .page-title h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    margin-bottom: 4px;
+  }
+  .page-title p {
+    color: var(--text2);
+    font-size: 13px;
+  }
+  .page-title .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text3);
+    margin-bottom: 10px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .breadcrumb span { color: var(--gold); }
+
+  /* ── STATS ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 2rem;
+  }
+  .stat-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .stat-card.gold::before { background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+  .stat-card.teal::before { background: linear-gradient(90deg, transparent, var(--teal), transparent); }
+  .stat-card.amber::before { background: linear-gradient(90deg, transparent, var(--amber), transparent); }
+  .stat-card.blue::before { background: linear-gradient(90deg, transparent, var(--blue), transparent); }
+  .stat-card:hover { border-color: var(--border2); }
+  .stat-label {
+    font-size: 11px;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .stat-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-sub {
+    font-size: 11px;
+    color: var(--text3);
+  }
+  .stat-icon {
+    position: absolute;
+    top: 14px; right: 14px;
+    font-size: 22px;
+    opacity: 0.15;
+  }
+
+  /* ── TOOLBAR ── */
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .search-wrap {
+    flex: 1;
+    min-width: 200px;
+    position: relative;
+  }
+  .search-wrap svg {
+    position: absolute;
+    left: 12px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--text3);
+    pointer-events: none;
+  }
+  input[type="text"], select {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+    padding: 8px 12px;
+    transition: border-color 0.2s;
+    outline: none;
+    width: 100%;
+  }
+  .search-wrap input { padding-left: 36px; }
+  input[type="text"]:focus, select:focus { border-color: var(--gold); }
+  select { cursor: pointer; min-width: 160px; width: auto; }
+  select option { background: var(--bg2); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: var(--gold);
+    color: #0f1117;
+    border-color: var(--gold);
+  }
+  .btn-primary:hover { background: var(--gold2); border-color: var(--gold2); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text2);
+    border-color: var(--border);
+  }
+  .btn-ghost:hover { border-color: var(--border2); color: var(--text); }
+  .btn-danger {
+    background: transparent;
+    color: var(--red);
+    border-color: transparent;
+    padding: 6px 10px;
+  }
+  .btn-danger:hover { background: var(--red-dim); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-icon { padding: 6px 8px; }
+
+  /* ── TABLE ── */
+  .table-wrap {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  thead tr {
+    border-bottom: 1px solid var(--border);
+    background: var(--bg3);
+  }
+  th {
+    padding: 11px 14px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    font-family: 'IBM Plex Mono', monospace;
+    white-space: nowrap;
+  }
+  td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+    color: var(--text);
+  }
+  tr:last-child td { border-bottom: none; }
+  tbody tr { transition: background 0.12s; }
+  tbody tr:hover td { background: rgba(255,255,255,0.03); }
+
+  .nama-cell { font-weight: 500; color: var(--text); }
+  .nama-cell small { display: block; font-size: 11px; color: var(--text3); font-weight: 400; margin-top: 1px; }
+
+  /* ── BADGES ── */
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 9px;
+    border-radius: 20px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .badge-wakaf { background: var(--gold-dim); color: var(--gold2); border: 1px solid rgba(201,168,76,0.3); }
+  .badge-kerajaan { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(91,159,212,0.3); }
+  .badge-swasta { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(232,147,58,0.3); }
+  .badge-baik { background: var(--teal-dim); color: var(--teal); border: 1px solid rgba(61,184,154,0.3); }
+  .badge-sederhana { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(232,147,58,0.3); }
+  .badge-penuh { background: var(--red-dim); color: var(--red); border: 1px solid rgba(217,95,82,0.3); }
+
+  /* ── PROGRESS ── */
+  .progress-wrap { display: flex; align-items: center; gap: 8px; }
+  .progress-bar {
+    flex: 1;
+    height: 4px;
+    background: var(--bg3);
+    border-radius: 2px;
+    overflow: hidden;
+    min-width: 60px;
+  }
+  .progress-fill { height: 100%; border-radius: 2px; }
+  .pct-label { font-size: 11px; color: var(--text2); font-family: 'IBM Plex Mono', monospace; min-width: 30px; }
+
+  /* ── ACTIONS ── */
+  .actions-cell { display: flex; gap: 4px; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-lg);
+    width: 560px;
+    max-width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 1.75rem;
+    animation: modalIn 0.2s ease;
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(-12px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+  .modal h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 500;
+    margin-bottom: 1.5rem;
+    color: var(--text);
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-grid.full { grid-template-columns: 1fr; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.span2 { grid-column: span 2; }
+  .form-group label {
+    font-size: 11px;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+    padding: 8px 12px;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus { border-color: var(--gold); }
+  .form-group textarea { resize: vertical; min-height: 70px; }
+  .form-group input[readonly] { opacity: 0.5; cursor: not-allowed; }
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── DETAIL MODAL ── */
+  .detail-section { margin-bottom: 1.25rem; }
+  .detail-section h3 {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text3);
+    font-family: 'IBM Plex Mono', monospace;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .detail-item {}
+  .dl { font-size: 11px; color: var(--text3); margin-bottom: 2px; }
+  .dv { font-size: 14px; color: var(--text); font-weight: 500; }
+  .capacity-box {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+  }
+  .cap-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 6px;
+    align-items: center;
+  }
+  .cap-row .cl { color: var(--text2); }
+  .cap-row .cv { font-weight: 500; font-family: 'IBM Plex Mono', monospace; }
+  .cap-progress { margin-top: 12px; }
+  .cap-progress-bar {
+    height: 8px;
+    background: var(--bg2);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .cap-progress-fill { height: 100%; border-radius: 4px; }
+  .cap-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .catatan-box {
+    background: var(--bg3);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    font-size: 13px;
+    color: var(--text2);
+    font-style: italic;
+    border-left: 2px solid var(--gold);
+    margin-top: 10px;
+  }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text3);
+  }
+  .empty-state .empty-icon { font-size: 40px; margin-bottom: 10px; opacity: 0.3; }
+  .empty-state p { font-size: 14px; }
+
+  /* ── DIVIDER ── */
+  .divider { height: 1px; background: var(--border); margin: 1.5rem 0; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--bg3); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--border2); }
+
+  /* ── FOOTER ── */
+  .site-footer {
+    text-align: center;
+    padding: 1.5rem 2rem 2rem;
+    font-size: 11px;
+    color: var(--text3);
+    border-top: 1px solid var(--border);
+    margin-top: 2rem;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  @media (max-width: 768px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .container { padding: 1rem; }
+    .site-header { padding: 0 1rem; }
+    table { font-size: 12px; }
+    th, td { padding: 9px 10px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .form-group.span2 { grid-column: span 1; }
+    .detail-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="logo">
+    <div class="logo-icon">☽</div>
+    <div class="logo-text">
+      <span>Perkuburan Islam Kota Setar</span>
+      <span>Sistem Pengurusan Tapak</span>
+    </div>
+  </div>
+  <div class="header-meta">
+    <div class="dot"></div>
+    <span id="headerCount">7 tapak berdaftar</span>
+    &nbsp;·&nbsp;
+    <span id="headerDate"></span>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- PAGE TITLE -->
+  <div class="page-title">
+    <div class="breadcrumb">
+      Kedah Darul Aman &nbsp;›&nbsp; <span>Daerah Kota Setar</span>
+    </div>
+    <h1>Tapak Perkuburan Islam</h1>
+    <p>Rekod, kapasiti, dan maklumat tanah wakaf bagi semua tapak perkuburan dalam daerah Kota Setar.</p>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row" id="statsRow"></div>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="searchInput" placeholder="Cari nama tapak, mukim, atau alamat…" oninput="renderAll()">
+    </div>
+    <select id="filterTanah" onchange="renderAll()">
+      <option value="">Semua Jenis Tanah</option>
+      <option value="Wakaf">Tanah Wakaf</option>
+      <option value="Kerajaan">Tanah Kerajaan</option>
+      <option value="Swasta">Tanah Swasta</option>
+    </select>
+    <select id="filterStatus" onchange="renderAll()">
+      <option value="">Semua Status</option>
+      <option value="Baik">Baik</option>
+      <option value="Sederhana">Sederhana</option>
+      <option value="Penuh">Penuh</option>
+    </select>
+    <button class="btn btn-primary" onclick="openAdd()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5v14"/></svg>
+      Tambah Tapak
+    </button>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Nama Tapak / Mukim</th>
+          <th>Jenis Tanah</th>
+          <th>Luas (ekar)</th>
+          <th>No. Lot</th>
+          <th>Kubur / Kapasiti</th>
+          <th>Penggunaan</th>
+          <th>Status</th>
+          <th>Tindakan</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  Sistem Pengurusan Tapak Perkuburan Islam · Daerah Kota Setar · Kedah Darul Aman
+</footer>
+
+<!-- ADD / EDIT MODAL -->
+<div class="modal-overlay" id="formModal">
+  <div class="modal">
+    <h2 id="formTitle">Tambah Tapak Perkuburan</h2>
+    <div class="form-grid">
+      <div class="form-group span2">
+        <label>Nama Tapak *</label>
+        <input id="fNama" placeholder="cth: Tanah Perkuburan Islam Derga">
+      </div>
+      <div class="form-group">
+        <label>Mukim / Kawasan *</label>
+        <input id="fMukim" placeholder="cth: Mukim Kota Setar">
+      </div>
+      <div class="form-group">
+        <label>Jenis Tanah *</label>
+        <select id="fTanah">
+          <option value="Wakaf">Tanah Wakaf</option>
+          <option value="Kerajaan">Tanah Kerajaan</option>
+          <option value="Swasta">Tanah Swasta</option>
+        </select>
+      </div>
+      <div class="form-group span2">
+        <label>Alamat Lengkap</label>
+        <input id="fAlamat" placeholder="No., Jalan, Taman, Poskod, Alor Setar">
+      </div>
+      <div class="form-group">
+        <label>No. Lot / PT Tanah</label>
+        <input id="fLot" placeholder="cth: Lot 1234, PT 567">
+      </div>
+      <div class="form-group">
+        <label>Luas Tanah (ekar)</label>
+        <input id="fLuas" type="number" step="0.1" min="0" placeholder="0.0">
+      </div>
+      <div class="form-group">
+        <label>Kapasiti Kubur (anggaran)</label>
+        <input id="fKapasiti" type="number" min="0" placeholder="0" oninput="calcBaki()">
+      </div>
+      <div class="form-group">
+        <label>Bilangan Kubur Sedia Ada</label>
+        <input id="fKubur" type="number" min="0" placeholder="0" oninput="calcBaki()">
+      </div>
+      <div class="form-group">
+        <label>Baki Petak Kosong</label>
+        <input id="fBaki" type="number" readonly placeholder="—">
+      </div>
+      <div class="form-group">
+        <label>Status Tapak</label>
+        <select id="fStatus">
+          <option value="Baik">Baik — Masih Ada Ruang</option>
+          <option value="Sederhana">Sederhana — Hampir Penuh</option>
+          <option value="Penuh">Penuh — Tiada Ruang</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Pentadbir / Kariah</label>
+        <input id="fPentadbir" placeholder="cth: MAIK / JHEAIK">
+      </div>
+      <div class="form-group">
+        <label>No. Telefon</label>
+        <input id="fTel" placeholder="cth: 04-7xxxxxx">
+      </div>
+      <div class="form-group span2">
+        <label>Catatan</label>
+        <textarea id="fCatatan" placeholder="Maklumat tambahan, kemudahan, sejarah tapak, dsb…"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeForm()">Batal</button>
+      <button class="btn btn-primary" onclick="saveRecord()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Simpan Rekod
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal">
+    <h2 id="detailTitle">Butiran Tapak</h2>
+    <div id="detailContent"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeDetail()">Tutup</button>
+      <button class="btn btn-primary" onclick="editFromDetail()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Edit Tapak
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────
+let data = [
+  { id:1, nama:"Tanah Perkuburan Islam Derga", mukim:"Mukim Kota Setar", alamat:"Jln Langgar, Bandar Alor Setar, 05200", tanah:"Wakaf", lot:"Lot 3421, PT 112", luas:3.2, kapasiti:1800, kubur:1450, pentadbir:"MAIK", tel:"04-7311957", status:"Sederhana", catatan:"Salah satu perkuburan tertua di Alor Setar. Terdapat makam para ulama dan tokoh tempatan." },
+  { id:2, nama:"Tanah Perkuburan Islam Alor Malai", mukim:"Mukim Kota Setar", alamat:"17, Jln Langgar, Bandar Alor Setar, 05460", tanah:"Wakaf", lot:"Lot 788, PT 44", luas:2.1, kapasiti:1100, kubur:920, pentadbir:"JHEAIK", tel:"04-7326100", status:"Sederhana", catatan:"" },
+  { id:3, nama:"Tanah Perkuburan Islam Taman UDA", mukim:"Mukim Kota Setar", alamat:"Taman Uda, 05350 Alor Setar", tanah:"Kerajaan", lot:"Lot 5621", luas:1.8, kapasiti:900, kubur:540, pentadbir:"Kariah Masjid Rafeah", tel:"04-7302211", status:"Baik", catatan:"Perkuburan kariah Masjid Rafeah dan Masjid Sultanah Bahiyah. Kawasan bersih dan terurus." },
+  { id:4, nama:"Tanah Perkuburan Islam Masjid Al-Bukhary", mukim:"Mukim Kota Setar", alamat:"170, Jln Langgar, Kg Tok Bidan, 05460", tanah:"Wakaf", lot:"Lot 2278", luas:1.5, kapasiti:750, kubur:310, pentadbir:"Yayasan Al-Bukhary", tel:"04-7313400", status:"Baik", catatan:"Diuruskan oleh Yayasan Al-Bukhary. Kawasan tersusun dan terjaga dengan baik." },
+  { id:5, nama:"Tanah Perkuburan Islam Kariah Masjid Aman", mukim:"Mukim Simpang Kuala", alamat:"Kg Alor Bangsa, 05400 Alor Setar", tanah:"Wakaf", lot:"Lot 1090, PT 78", luas:1.2, kapasiti:600, kubur:580, pentadbir:"Kariah Masjid Aman", tel:"", status:"Penuh", catatan:"Hampir mencapai kapasiti penuh. Cadangan perluasan tanah sedang dikaji oleh MAIK." },
+  { id:6, nama:"Tanah Perkuburan Islam Qaryah Masjid Tandop", mukim:"Mukim Tandop", alamat:"Lorong Masjid Tandop, Titi Keliling, 05400", tanah:"Kerajaan", lot:"Lot 4430", luas:2.5, kapasiti:1300, kubur:620, pentadbir:"Kariah Masjid Tandop", tel:"", status:"Baik", catatan:"Perkuburan yang baru dibangunkan. Masih banyak ruang tersedia." },
+  { id:7, nama:"Tanah Perkuburan Islam Alor Merah", mukim:"Mukim Anak Bukit", alamat:"191, Jalan Anak Bukit, Alor Merah, 06550", tanah:"Kerajaan", lot:"Lot 3310", luas:1.6, kapasiti:800, kubur:430, pentadbir:"JHEAIK", tel:"", status:"Baik", catatan:"" }
+];
+let editingId = null;
+let detailId = null;
+
+// ── HELPERS ──────────────────────────────────────────────────────────
+function pct(d) { return d.kapasiti > 0 ? Math.round((d.kubur / d.kapasiti) * 100) : 0; }
+function progressColor(p) { return p >= 90 ? '#d95f52' : p >= 70 ? '#e8933a' : '#3db89a'; }
+function calcBaki() {
+  const k = parseInt(document.getElementById('fKapasiti').value) || 0;
+  const s = parseInt(document.getElementById('fKubur').value) || 0;
+  document.getElementById('fBaki').value = Math.max(0, k - s);
+}
+
+// ── STATS ─────────────────────────────────────────────────────────────
+function renderStats() {
+  const total = data.length;
+  const totalKubur = data.reduce((a, b) => a + b.kubur, 0);
+  const totalKap = data.reduce((a, b) => a + b.kapasiti, 0);
+  const totalLuas = data.reduce((a, b) => a + b.luas, 0);
+  const wakaf = data.filter(d => d.tanah === 'Wakaf').length;
+  const penuh = data.filter(d => d.status === 'Penuh').length;
+  const avgPct = totalKap > 0 ? Math.round((totalKubur / totalKap) * 100) : 0;
+
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat-card gold">
+      <div class="stat-label">Jumlah Tapak</div>
+      <div class="stat-val">${total}</div>
+      <div class="stat-sub">tapak berdaftar</div>
+      <div class="stat-icon">☽</div>
+    </div>
+    <div class="stat-card teal">
+      <div class="stat-label">Bilangan Kubur</div>
+      <div class="stat-val">${totalKubur.toLocaleString()}</div>
+      <div class="stat-sub">drp ${totalKap.toLocaleString()} kapasiti (${avgPct}%)</div>
+      <div class="stat-icon">⬜</div>
+    </div>
+    <div class="stat-card amber">
+      <div class="stat-label">Jumlah Keluasan</div>
+      <div class="stat-val">${totalLuas.toFixed(1)}</div>
+      <div class="stat-sub">ekar keseluruhan</div>
+      <div class="stat-icon">◻</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-label">Tanah Wakaf</div>
+      <div class="stat-val">${wakaf}</div>
+      <div class="stat-sub">${penuh} tapak telah penuh</div>
+      <div class="stat-icon">🕌</div>
+    </div>`;
+  document.getElementById('headerCount').textContent = `${total} tapak berdaftar`;
+}
+
+// ── TABLE ─────────────────────────────────────────────────────────────
+function renderTable() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const ft = document.getElementById('filterTanah').value;
+  const fs = document.getElementById('filterStatus').value;
+  const filtered = data.filter(d => {
+    const match = !q || d.nama.toLowerCase().includes(q) || d.mukim.toLowerCase().includes(q) || d.alamat.toLowerCase().includes(q);
+    return match && (!ft || d.tanah === ft) && (!fs || d.status === fs);
+  });
+  const tbody = document.getElementById('tableBody');
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">☽</div><p>Tiada rekod dijumpai mengikut carian atau penapis semasa.</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.map(d => {
+    const p = pct(d);
+    const pc = progressColor(p);
+    const bt = d.tanah === 'Wakaf' ? 'badge-wakaf' : d.tanah === 'Kerajaan' ? 'badge-kerajaan' : 'badge-swasta';
+    const bs = d.status === 'Penuh' ? 'badge-penuh' : d.status === 'Sederhana' ? 'badge-sederhana' : 'badge-baik';
+    return `<tr>
+      <td>
+        <div class="nama-cell">${d.nama}</div>
+        <small>${d.mukim}</small>
+      </td>
+      <td><span class="badge ${bt}">${d.tanah}</span></td>
+      <td>${d.luas.toFixed(1)} ekar</td>
+      <td style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text2)">${d.lot || '—'}</td>
+      <td style="font-family:'IBM Plex Mono',monospace;font-size:12px">${d.kubur.toLocaleString()} / ${d.kapasiti.toLocaleString()}</td>
+      <td>
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill" style="width:${p}%;background:${pc}"></div></div>
+          <span class="pct-label">${p}%</span>
+        </div>
+      </td>
+      <td><span class="badge ${bs}">${d.status}</span></td>
+      <td>
+        <div class="actions-cell">
+          <button class="btn btn-ghost btn-sm btn-icon" title="Lihat butiran" onclick="showDetail(${d.id})">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+          <button class="btn btn-ghost btn-sm btn-icon" title="Edit" onclick="openEdit(${d.id})">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="btn btn-danger btn-sm btn-icon" title="Padam" onclick="deleteRec(${d.id})">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function renderAll() { renderStats(); renderTable(); }
+
+// ── DETAIL ────────────────────────────────────────────────────────────
+function showDetail(id) {
+  const d = data.find(x => x.id === id);
+  if (!d) return;
+  detailId = id;
+  const p = pct(d);
+  const pc = progressColor(p);
+  const baki = Math.max(0, d.kapasiti - d.kubur);
+  document.getElementById('detailTitle').textContent = d.nama;
+  document.getElementById('detailContent').innerHTML = `
+    <div class="detail-section">
+      <h3>Maklumat Asas</h3>
+      <div class="detail-grid">
+        <div class="detail-item"><div class="dl">Mukim / Kawasan</div><div class="dv">${d.mukim}</div></div>
+        <div class="detail-item"><div class="dl">Jenis Tanah</div><div class="dv">${d.tanah}</div></div>
+        <div class="detail-item"><div class="dl">No. Lot / PT</div><div class="dv" style="font-family:'IBM Plex Mono',monospace;font-size:13px">${d.lot || '—'}</div></div>
+        <div class="detail-item"><div class="dl">Luas Tanah</div><div class="dv">${d.luas.toFixed(1)} ekar</div></div>
+        <div class="detail-item" style="grid-column:span 2"><div class="dl">Alamat</div><div class="dv" style="font-size:13px;font-weight:400">${d.alamat || '—'}</div></div>
+      </div>
+    </div>
+    <div class="detail-section">
+      <h3>Pentadbiran</h3>
+      <div class="detail-grid">
+        <div class="detail-item"><div class="dl">Pentadbir / Kariah</div><div class="dv">${d.pentadbir || '—'}</div></div>
+        <div class="detail-item"><div class="dl">No. Telefon</div><div class="dv" style="font-family:'IBM Plex Mono',monospace;font-size:13px">${d.tel || '—'}</div></div>
+        <div class="detail-item"><div class="dl">Status Semasa</div><div class="dv">${d.status}</div></div>
+      </div>
+    </div>
+    <div class="detail-section">
+      <h3>Kapasiti &amp; Penggunaan</h3>
+      <div class="capacity-box">
+        <div class="cap-row"><span class="cl">Kapasiti maksimum</span><span class="cv">${d.kapasiti.toLocaleString()} petak</span></div>
+        <div class="cap-row"><span class="cl">Bilangan kubur sedia ada</span><span class="cv" style="color:${pc}">${d.kubur.toLocaleString()} petak</span></div>
+        <div class="cap-row"><span class="cl">Baki petak kosong</span><span class="cv" style="color:var(--teal)">${baki.toLocaleString()} petak</span></div>
+        <div class="cap-progress">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:5px;font-family:'IBM Plex Mono',monospace">
+            <span>Tahap penggunaan</span><span>${p}%</span>
+          </div>
+          <div class="cap-progress-bar"><div class="cap-progress-fill" style="width:${p}%;background:${pc}"></div></div>
+          <div class="cap-labels"><span>0%</span><span>50%</span><span>100%</span></div>
+        </div>
+      </div>
+      ${d.catatan ? `<div class="catatan-box">${d.catatan}</div>` : ''}
+    </div>`;
+  document.getElementById('detailModal').classList.add('open');
+}
+function closeDetail() { document.getElementById('detailModal').classList.remove('open'); }
+function editFromDetail() { closeDetail(); openEdit(detailId); }
+
+// ── FORM ──────────────────────────────────────────────────────────────
+function openAdd() {
+  editingId = null;
+  document.getElementById('formTitle').textContent = 'Tambah Tapak Perkuburan Baru';
+  ['fNama','fMukim','fAlamat','fLot','fPentadbir','fTel','fCatatan'].forEach(id => document.getElementById(id).value = '');
+  ['fLuas','fKapasiti','fKubur','fBaki'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('fTanah').value = 'Wakaf';
+  document.getElementById('fStatus').value = 'Baik';
+  document.getElementById('formModal').classList.add('open');
+}
+function openEdit(id) {
+  const d = data.find(x => x.id === id);
+  if (!d) return;
+  editingId = id;
+  document.getElementById('formTitle').textContent = 'Edit Maklumat Tapak';
+  document.getElementById('fNama').value = d.nama;
+  document.getElementById('fMukim').value = d.mukim;
+  document.getElementById('fAlamat').value = d.alamat;
+  document.getElementById('fTanah').value = d.tanah;
+  document.getElementById('fLot').value = d.lot;
+  document.getElementById('fLuas').value = d.luas;
+  document.getElementById('fKapasiti').value = d.kapasiti;
+  document.getElementById('fKubur').value = d.kubur;
+  document.getElementById('fBaki').value = Math.max(0, d.kapasiti - d.kubur);
+  document.getElementById('fPentadbir').value = d.pentadbir;
+  document.getElementById('fTel').value = d.tel;
+  document.getElementById('fStatus').value = d.status;
+  document.getElementById('fCatatan').value = d.catatan;
+  document.getElementById('formModal').classList.add('open');
+}
+function closeForm() { document.getElementById('formModal').classList.remove('open'); }
+function saveRecord() {
+  const nama = document.getElementById('fNama').value.trim();
+  const mukim = document.getElementById('fMukim').value.trim();
+  if (!nama || !mukim) { alert('Nama tapak dan mukim/kawasan adalah wajib.'); return; }
+  const rec = {
+    id: editingId || (Math.max(0, ...data.map(d => d.id)) + 1),
+    nama, mukim,
+    alamat: document.getElementById('fAlamat').value.trim(),
+    tanah: document.getElementById('fTanah').value,
+    lot: document.getElementById('fLot').value.trim(),
+    luas: parseFloat(document.getElementById('fLuas').value) || 0,
+    kapasiti: parseInt(document.getElementById('fKapasiti').value) || 0,
+    kubur: parseInt(document.getElementById('fKubur').value) || 0,
+    pentadbir: document.getElementById('fPentadbir').value.trim(),
+    tel: document.getElementById('fTel').value.trim(),
+    status: document.getElementById('fStatus').value,
+    catatan: document.getElementById('fCatatan').value.trim()
+  };
+  if (editingId) {
+    const idx = data.findIndex(x => x.id === editingId);
+    data[idx] = rec;
+  } else {
+    data.push(rec);
+  }
+  closeForm();
+  renderAll();
+}
+function deleteRec(id) {
+  const d = data.find(x => x.id === id);
+  if (!d) return;
+  if (!confirm(`Padam rekod "${d.nama}"?\n\nTindakan ini tidak boleh dibatalkan.`)) return;
+  data = data.filter(x => x.id !== id);
+  renderAll();
+}
+
+// Close modal on overlay click
+document.getElementById('formModal').addEventListener('click', function(e) { if (e.target === this) closeForm(); });
+document.getElementById('detailModal').addEventListener('click', function(e) { if (e.target === this) closeDetail(); });
+
+// Date
+const now = new Date();
+document.getElementById('headerDate').textContent = now.toLocaleDateString('ms-MY', { day:'numeric', month:'long', year:'numeric' });
+
+// Init
+renderAll();
+</script>
+</body>
+</html>
